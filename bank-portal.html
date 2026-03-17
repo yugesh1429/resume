@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexBank — Smart Banking Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628;
+    --navy2: #112240;
+    --gold: #c9a84c;
+    --gold2: #e8c96a;
+    --cream: #f5f0e8;
+    --cream2: #ece6d8;
+    --green: #2ecc71;
+    --red: #e74c3c;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --white: #ffffff;
+    --card-bg: rgba(255,255,255,0.97);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--cream); color:var(--text); min-height:100vh; }
+
+  /* NAV */
+  nav {
+    background:var(--navy);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 2.5rem;
+    height:64px;
+    position:sticky; top:0; z-index:100;
+    box-shadow:0 2px 20px rgba(0,0,0,0.3);
+  }
+  .logo { font-family:'DM Serif Display',serif; color:var(--gold); font-size:1.5rem; letter-spacing:1px; display:flex; align-items:center; gap:8px; }
+  .logo-icon { width:32px; height:32px; background:var(--gold); border-radius:8px; display:flex; align-items:center; justify-content:center; }
+  .logo-icon svg { width:18px; height:18px; fill:var(--navy); }
+  nav ul { list-style:none; display:flex; gap:2rem; }
+  nav ul li a { color:rgba(255,255,255,0.75); text-decoration:none; font-size:0.88rem; font-weight:500; letter-spacing:0.5px; transition:color 0.2s; }
+  nav ul li a:hover, nav ul li a.active { color:var(--gold); }
+  .nav-btn { background:var(--gold); color:var(--navy); padding:0.45rem 1.2rem; border-radius:6px; font-weight:600; font-size:0.85rem; cursor:pointer; border:none; transition:background 0.2s; }
+  .nav-btn:hover { background:var(--gold2); }
+
+  /* TABS */
+  .tabs-bar {
+    background:var(--navy2);
+    display:flex; gap:0;
+    border-bottom:1px solid rgba(201,168,76,0.2);
+    padding:0 2.5rem;
+  }
+  .tab-btn {
+    background:transparent; border:none; color:rgba(255,255,255,0.55);
+    padding:1rem 1.5rem; font-family:'DM Sans',sans-serif; font-size:0.87rem; font-weight:500;
+    cursor:pointer; letter-spacing:0.3px; transition:all 0.2s;
+    border-bottom:2px solid transparent; position:relative; top:1px;
+  }
+  .tab-btn:hover { color:rgba(255,255,255,0.9); }
+  .tab-btn.active { color:var(--gold); border-bottom:2px solid var(--gold); }
+
+  /* CONTENT */
+  .content { display:none; padding:2.5rem; max-width:1200px; margin:0 auto; }
+  .content.active { display:block; animation:fadeUp 0.35s ease; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+  /* HERO SECTION */
+  .hero {
+    background:linear-gradient(135deg,var(--navy) 0%,#1a3a5c 100%);
+    border-radius:16px; padding:3rem 3.5rem;
+    display:grid; grid-template-columns:1fr 1fr; gap:2rem; align-items:center;
+    margin-bottom:2rem; position:relative; overflow:hidden;
+  }
+  .hero::before {
+    content:''; position:absolute; top:-60px; right:-60px;
+    width:300px; height:300px; border-radius:50%;
+    background:radial-gradient(circle,rgba(201,168,76,0.15),transparent 70%);
+  }
+  .hero h1 { font-family:'DM Serif Display',serif; color:var(--white); font-size:2.4rem; line-height:1.2; margin-bottom:1rem; }
+  .hero h1 span { color:var(--gold); font-style:italic; }
+  .hero p { color:rgba(255,255,255,0.65); font-size:1rem; line-height:1.7; margin-bottom:1.5rem; }
+  .hero-btns { display:flex; gap:1rem; flex-wrap:wrap; }
+  .btn-gold { background:var(--gold); color:var(--navy); padding:0.75rem 1.8rem; border-radius:8px; font-weight:600; cursor:pointer; border:none; font-size:0.92rem; transition:all 0.2s; }
+  .btn-gold:hover { background:var(--gold2); transform:translateY(-1px); }
+  .btn-outline { background:transparent; color:var(--gold); border:1.5px solid var(--gold); padding:0.75rem 1.8rem; border-radius:8px; font-weight:500; cursor:pointer; font-size:0.92rem; transition:all 0.2s; }
+  .btn-outline:hover { background:rgba(201,168,76,0.1); }
+  .hero-stats { display:flex; gap:2rem; }
+  .stat { text-align:center; }
+  .stat .num { font-family:'DM Serif Display',serif; color:var(--gold); font-size:2rem; }
+  .stat .lbl { color:rgba(255,255,255,0.55); font-size:0.8rem; margin-top:4px; }
+
+  /* CARDS GRID */
+  .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; margin-bottom:2rem; }
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-bottom:2rem; }
+  .card {
+    background:var(--card-bg); border-radius:12px; padding:1.8rem;
+    box-shadow:0 2px 16px rgba(0,0,0,0.07); border:1px solid var(--cream2);
+    transition:box-shadow 0.2s;
+  }
+  .card:hover { box-shadow:0 6px 28px rgba(0,0,0,0.12); }
+  .card-icon { width:44px; height:44px; border-radius:10px; background:var(--navy); display:flex; align-items:center; justify-content:center; margin-bottom:1rem; }
+  .card-icon svg { width:22px; height:22px; fill:var(--gold); }
+  .card h3 { font-family:'DM Serif Display',serif; font-size:1.1rem; margin-bottom:0.5rem; }
+  .card p { color:var(--muted); font-size:0.87rem; line-height:1.6; }
+  .card-link { color:var(--gold); font-size:0.85rem; font-weight:600; text-decoration:none; margin-top:0.8rem; display:inline-flex; align-items:center; gap:4px; cursor:pointer; }
+  .card-link:hover { color:var(--navy); }
+
+  /* LOAN CALCULATOR */
+  .calc-wrapper { display:grid; grid-template-columns:1fr 1fr; gap:2rem; }
+  .calc-panel { background:var(--card-bg); border-radius:16px; padding:2.5rem; box-shadow:0 4px 24px rgba(0,0,0,0.09); border:1px solid var(--cream2); }
+  .calc-panel h2 { font-family:'DM Serif Display',serif; font-size:1.6rem; margin-bottom:0.4rem; }
+  .calc-panel p.sub { color:var(--muted); font-size:0.87rem; margin-bottom:2rem; }
+  
+  .loan-types { display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1.8rem; }
+  .loan-type-btn {
+    background:var(--cream2); border:none; padding:0.45rem 1rem; border-radius:20px;
+    font-size:0.82rem; font-weight:500; cursor:pointer; transition:all 0.2s; color:var(--text);
+  }
+  .loan-type-btn.active { background:var(--navy); color:var(--gold); }
+  
+  .form-group { margin-bottom:1.4rem; }
+  .form-group label { display:block; font-size:0.82rem; font-weight:600; color:var(--muted); letter-spacing:0.5px; text-transform:uppercase; margin-bottom:0.5rem; }
+  .input-wrap { position:relative; }
+  .input-wrap span { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--gold); font-weight:600; font-size:1rem; }
+  .input-wrap input { width:100%; padding:0.85rem 1rem 0.85rem 2.2rem; border:1.5px solid var(--cream2); border-radius:8px; font-size:0.97rem; font-family:'DM Sans',sans-serif; background:var(--cream); transition:border 0.2s; outline:none; }
+  .input-wrap input:focus { border-color:var(--gold); background:var(--white); }
+  .input-wrap.pct span { left:auto; right:14px; }
+  .input-wrap.pct input { padding:0.85rem 2.2rem 0.85rem 1rem; }
+  
+  .range-wrap { margin-top:0.6rem; }
+  input[type=range] { width:100%; -webkit-appearance:none; height:4px; border-radius:2px; background:var(--cream2); outline:none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:var(--navy); cursor:pointer; border:3px solid var(--gold); }
+  .range-labels { display:flex; justify-content:space-between; font-size:0.75rem; color:var(--muted); margin-top:4px; }
+
+  /* RESULTS */
+  .results-panel { background:var(--navy); border-radius:16px; padding:2.5rem; color:var(--white); }
+  .results-panel h2 { font-family:'DM Serif Display',serif; font-size:1.6rem; color:var(--gold); margin-bottom:0.4rem; }
+  .results-panel .sub { color:rgba(255,255,255,0.55); font-size:0.87rem; margin-bottom:2rem; }
+  
+  .emi-big { text-align:center; padding:2rem; background:rgba(201,168,76,0.1); border-radius:12px; border:1px solid rgba(201,168,76,0.25); margin-bottom:1.8rem; }
+  .emi-big .label { font-size:0.82rem; color:rgba(255,255,255,0.6); text-transform:uppercase; letter-spacing:1px; margin-bottom:0.5rem; }
+  .emi-big .amount { font-family:'DM Serif Display',serif; font-size:3rem; color:var(--gold); }
+  .emi-big .period { font-size:0.85rem; color:rgba(255,255,255,0.5); margin-top:4px; }
+  
+  .results-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.8rem; }
+  .result-item { background:rgba(255,255,255,0.05); border-radius:10px; padding:1.2rem; }
+  .result-item .r-label { font-size:0.78rem; color:rgba(255,255,255,0.5); letter-spacing:0.5px; margin-bottom:6px; }
+  .result-item .r-value { font-family:'DM Serif Display',serif; font-size:1.4rem; color:var(--white); }
+  .result-item .r-value.green { color:var(--green); }
+  .result-item .r-value.red { color:#ff8a7a; }
+  
+  /* PIE CHART */
+  .pie-wrap { display:flex; align-items:center; gap:1.5rem; margin-bottom:1.5rem; }
+  canvas#pieChart { width:120px!important; height:120px!important; }
+  .pie-legend { flex:1; }
+  .legend-item { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:0.83rem; }
+  .legend-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+  
+  /* AMORTIZATION TABLE */
+  .amort-table { width:100%; border-collapse:collapse; font-size:0.82rem; margin-top:1.5rem; }
+  .amort-table th { background:rgba(201,168,76,0.12); color:var(--gold); text-align:left; padding:0.7rem 0.8rem; border-bottom:1px solid rgba(201,168,76,0.2); font-weight:600; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.5px; }
+  .amort-table td { padding:0.65rem 0.8rem; border-bottom:1px solid rgba(255,255,255,0.05); color:rgba(255,255,255,0.8); }
+  .amort-table tr:hover td { background:rgba(255,255,255,0.04); }
+  .amort-table .show-more { text-align:center; padding:0.8rem; color:var(--gold); cursor:pointer; font-size:0.83rem; }
+
+  /* PASSBOOK */
+  .passbook-header { background:linear-gradient(135deg,var(--navy),#1a3a5c); border-radius:16px; padding:2rem 2.5rem; margin-bottom:2rem; display:flex; justify-content:space-between; align-items:center; }
+  .passbook-header .acc-info h2 { font-family:'DM Serif Display',serif; color:var(--white); font-size:1.5rem; }
+  .passbook-header .acc-info p { color:rgba(255,255,255,0.6); font-size:0.87rem; margin-top:4px; }
+  .balance-chip { background:rgba(201,168,76,0.15); border:1px solid rgba(201,168,76,0.4); border-radius:12px; padding:1.2rem 2rem; text-align:right; }
+  .balance-chip .bl { color:rgba(255,255,255,0.6); font-size:0.8rem; letter-spacing:0.5px; text-transform:uppercase; }
+  .balance-chip .bv { font-family:'DM Serif Display',serif; color:var(--gold); font-size:2rem; margin-top:4px; }
+  
+  .filter-row { display:flex; gap:1rem; margin-bottom:1.5rem; align-items:center; flex-wrap:wrap; }
+  .filter-row select, .filter-row input { padding:0.6rem 1rem; border:1.5px solid var(--cream2); border-radius:8px; font-family:'DM Sans',sans-serif; font-size:0.87rem; background:var(--white); outline:none; cursor:pointer; }
+  .filter-row select:focus, .filter-row input:focus { border-color:var(--gold); }
+  .search-wrap { position:relative; flex:1; max-width:280px; }
+  .search-wrap input { width:100%; padding-left:2.2rem; }
+  .search-wrap svg { position:absolute; left:10px; top:50%; transform:translateY(-50%); width:16px; height:16px; fill:var(--muted); }
+  
+  .transactions { background:var(--card-bg); border-radius:16px; overflow:hidden; box-shadow:0 2px 16px rgba(0,0,0,0.07); border:1px solid var(--cream2); }
+  .txn-header { display:grid; grid-template-columns:1fr 1.5fr 1fr 1fr; padding:0.9rem 1.5rem; background:var(--navy); color:rgba(255,255,255,0.6); font-size:0.78rem; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+  .txn-row { display:grid; grid-template-columns:1fr 1.5fr 1fr 1fr; padding:1rem 1.5rem; border-bottom:1px solid var(--cream2); align-items:center; transition:background 0.15s; cursor:default; }
+  .txn-row:hover { background:rgba(201,168,76,0.03); }
+  .txn-row:last-child { border-bottom:none; }
+  .txn-date { font-size:0.83rem; color:var(--muted); }
+  .txn-desc { font-size:0.9rem; font-weight:500; }
+  .txn-desc small { display:block; color:var(--muted); font-size:0.77rem; font-weight:400; margin-top:2px; }
+  .txn-type { display:inline-flex; align-items:center; gap:5px; font-size:0.8rem; padding:0.3rem 0.7rem; border-radius:20px; font-weight:600; }
+  .txn-type.credit { background:rgba(46,204,113,0.12); color:#27ae60; }
+  .txn-type.debit { background:rgba(231,76,60,0.1); color:var(--red); }
+  .txn-amount { font-family:'DM Serif Display',serif; font-size:1.1rem; text-align:right; }
+  .txn-amount.credit { color:#27ae60; }
+  .txn-amount.debit { color:var(--red); }
+
+  /* ADDRESS FORM */
+  .address-wrap { max-width:700px; }
+  .section-title { font-family:'DM Serif Display',serif; font-size:1.6rem; margin-bottom:0.4rem; }
+  .section-sub { color:var(--muted); font-size:0.87rem; margin-bottom:2rem; }
+  .form-card { background:var(--card-bg); border-radius:16px; padding:2.5rem; box-shadow:0 2px 16px rgba(0,0,0,0.07); border:1px solid var(--cream2); margin-bottom:1.5rem; }
+  .form-card h3 { font-family:'DM Serif Display',serif; font-size:1.1rem; margin-bottom:1.5rem; padding-bottom:0.8rem; border-bottom:1px solid var(--cream2); color:var(--navy); }
+  .form-row { display:grid; gap:1.2rem; margin-bottom:1.2rem; }
+  .form-row.col-2 { grid-template-columns:1fr 1fr; }
+  .form-row.col-3 { grid-template-columns:1fr 1fr 1fr; }
+  .field label { display:block; font-size:0.8rem; font-weight:600; color:var(--muted); letter-spacing:0.5px; text-transform:uppercase; margin-bottom:0.4rem; }
+  .field input, .field select, .field textarea { width:100%; padding:0.8rem 1rem; border:1.5px solid var(--cream2); border-radius:8px; font-size:0.92rem; font-family:'DM Sans',sans-serif; background:var(--cream); outline:none; transition:border 0.2s; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color:var(--gold); background:var(--white); }
+  .field textarea { resize:vertical; min-height:80px; }
+  .field.required label::after { content:' *'; color:var(--red); }
+  
+  .doc-upload { border:2px dashed var(--cream2); border-radius:10px; padding:2rem; text-align:center; cursor:pointer; transition:border-color 0.2s; }
+  .doc-upload:hover { border-color:var(--gold); }
+  .doc-upload p { color:var(--muted); font-size:0.87rem; margin-top:0.5rem; }
+  .doc-upload svg { width:36px; height:36px; fill:var(--gold); }
+  
+  .notice { background:rgba(201,168,76,0.1); border:1px solid rgba(201,168,76,0.3); border-radius:10px; padding:1.2rem 1.5rem; display:flex; gap:0.8rem; align-items:flex-start; margin-bottom:1.5rem; }
+  .notice svg { width:20px; height:20px; fill:var(--gold); flex-shrink:0; margin-top:2px; }
+  .notice p { font-size:0.85rem; color:var(--text); line-height:1.6; }
+  
+  .form-actions { display:flex; gap:1rem; justify-content:flex-end; padding-top:1rem; border-top:1px solid var(--cream2); }
+  .btn-submit { background:var(--navy); color:var(--gold); padding:0.8rem 2.5rem; border-radius:8px; border:none; font-weight:600; font-size:0.92rem; cursor:pointer; transition:all 0.2s; }
+  .btn-submit:hover { background:#1a3a5c; transform:translateY(-1px); }
+  .btn-cancel { background:var(--cream2); color:var(--text); padding:0.8rem 1.8rem; border-radius:8px; border:none; font-weight:500; font-size:0.92rem; cursor:pointer; transition:all 0.2s; }
+  .btn-cancel:hover { background:#ddd; }
+
+  /* QUICK LINKS */
+  .quick-links { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:2rem; }
+  .ql-card { background:var(--card-bg); border-radius:12px; padding:1.5rem 1rem; text-align:center; cursor:pointer; border:1px solid var(--cream2); box-shadow:0 2px 10px rgba(0,0,0,0.05); transition:all 0.2s; }
+  .ql-card:hover { box-shadow:0 6px 20px rgba(0,0,0,0.1); transform:translateY(-2px); border-color:var(--gold); }
+  .ql-icon { width:48px; height:48px; border-radius:12px; background:var(--navy); display:flex; align-items:center; justify-content:center; margin:0 auto 0.8rem; }
+  .ql-icon svg { width:24px; height:24px; fill:var(--gold); }
+  .ql-card h4 { font-size:0.85rem; font-weight:600; margin-bottom:0.3rem; }
+  .ql-card p { font-size:0.78rem; color:var(--muted); }
+
+  /* STATUS BADGE */
+  .badge { display:inline-block; padding:0.25rem 0.6rem; border-radius:20px; font-size:0.75rem; font-weight:600; }
+  .badge.active { background:rgba(46,204,113,0.12); color:#27ae60; }
+  .badge.pending { background:rgba(241,196,15,0.12); color:#f39c12; }
+  .badge.closed { background:rgba(108,117,125,0.12); color:#6c757d; }
+
+  /* TOAST */
+  #toast { position:fixed; bottom:30px; right:30px; background:var(--navy); color:var(--gold); padding:1rem 2rem; border-radius:10px; font-weight:500; font-size:0.9rem; display:none; z-index:999; box-shadow:0 4px 20px rgba(0,0,0,0.3); border:1px solid rgba(201,168,76,0.3); }
+
+  @media(max-width:768px){
+    .hero { grid-template-columns:1fr; }
+    .calc-wrapper { grid-template-columns:1fr; }
+    .grid-3,.grid-2 { grid-template-columns:1fr; }
+    .quick-links { grid-template-columns:repeat(2,1fr); }
+    .form-row.col-2,.form-row.col-3 { grid-template-columns:1fr; }
+    .results-grid { grid-template-columns:1fr; }
+    nav ul { display:none; }
+    .tabs-bar { padding:0 1rem; overflow-x:auto; }
+    .content { padding:1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+    </div>
+    NexBank
+  </div>
+  <ul>
+    <li><a href="#" class="active">Dashboard</a></li>
+    <li><a href="#">Accounts</a></li>
+    <li><a href="#">Transfers</a></li>
+    <li><a href="#">Support</a></li>
+  </ul>
+  <button class="nav-btn">Sign In</button>
+</nav>
+
+<div class="tabs-bar">
+  <button class="tab-btn active" onclick="showTab('dashboard',this)">🏠 Dashboard</button>
+  <button class="tab-btn" onclick="showTab('calculator',this)">🧮 Loan Calculator</button>
+  <button class="tab-btn" onclick="showTab('passbook',this)">📒 Passbook</button>
+  <button class="tab-btn" onclick="showTab('address',this)">📍 Change Address</button>
+  <button class="tab-btn" onclick="showTab('links',this)">🏦 Bank Links</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="content active">
+  <div class="hero">
+    <div>
+      <h1>Welcome back,<br><span>Rahul Mehta</span></h1>
+      <p>Manage your finances smarter. Calculate loan EMIs, track transactions, and update your profile — all in one place.</p>
+      <div class="hero-btns">
+        <button class="btn-gold" onclick="showTab('calculator',document.querySelectorAll('.tab-btn')[1])">Calculate EMI →</button>
+        <button class="btn-outline" onclick="showTab('passbook',document.querySelectorAll('.tab-btn')[2])">View Passbook</button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="num">₹4.2L</div><div class="lbl">Total Balance</div></div>
+      <div class="stat"><div class="num">2</div><div class="lbl">Active Loans</div></div>
+      <div class="stat"><div class="num">98%</div><div class="lbl">CIBIL Score</div></div>
+    </div>
+  </div>
+
+  <div class="quick-links">
+    <div class="ql-card" onclick="showTab('calculator',document.querySelectorAll('.tab-btn')[1])">
+      <div class="ql-icon"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="8" x2="16" y2="8" stroke="currentColor"/><line x1="8" y1="12" x2="16" y2="12" stroke="currentColor"/><line x1="8" y1="16" x2="12" y2="16" stroke="currentColor"/></svg></div>
+      <h4>Loan Calculator</h4>
+      <p>Compute EMI instantly</p>
+    </div>
+    <div class="ql-card" onclick="showTab('passbook',document.querySelectorAll('.tab-btn')[2])">
+      <div class="ql-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" opacity=".2"/><path d="M8 2v4M16 2v4M4 10h16"/></svg></div>
+      <h4>Passbook</h4>
+      <p>View all transactions</p>
+    </div>
+    <div class="ql-card" onclick="showTab('address',document.querySelectorAll('.tab-btn')[3])">
+      <div class="ql-icon"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+      <h4>Update Address</h4>
+      <p>Change registered address</p>
+    </div>
+    <div class="ql-card" onclick="showTab('links',document.querySelectorAll('.tab-btn')[4])">
+      <div class="ql-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>
+      <h4>Bank Links</h4>
+      <p>Connect bank accounts</p>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg></div>
+      <h3>Home Loan</h3>
+      <p>₹35,00,000 outstanding · Rate: 8.5% p.a.<br>EMI: ₹30,441/month</p>
+      <span class="badge active">Active</span>
+      <br><a class="card-link" onclick="showTab('calculator',document.querySelectorAll('.tab-btn')[1])">Recalculate →</a>
+    </div>
+    <div class="card">
+      <div class="card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+      <h3>Car Loan</h3>
+      <p>₹4,20,000 outstanding · Rate: 9.2% p.a.<br>EMI: ₹8,750/month</p>
+      <span class="badge active">Active</span>
+      <br><a class="card-link" onclick="showTab('calculator',document.querySelectorAll('.tab-btn')[1])">Recalculate →</a>
+    </div>
+    <div class="card">
+      <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 11h2"/></svg></div>
+      <h3>Personal Loan</h3>
+      <p>Pre-approved upto ₹5,00,000<br>Rate from 11.5% p.a.</p>
+      <span class="badge pending">Pre-Approved</span>
+      <br><a class="card-link">Apply Now →</a>
+    </div>
+  </div>
+</div>
+
+<!-- LOAN CALCULATOR -->
+<div id="calculator" class="content">
+  <div class="calc-wrapper">
+    <div class="calc-panel">
+      <h2>Loan EMI Calculator</h2>
+      <p class="sub">Calculate your monthly installment in seconds</p>
+      
+      <div class="loan-types">
+        <button class="loan-type-btn active" onclick="setLoanType(this,'home')">🏠 Home</button>
+        <button class="loan-type-btn" onclick="setLoanType(this,'car')">🚗 Car</button>
+        <button class="loan-type-btn" onclick="setLoanType(this,'personal')">💳 Personal</button>
+        <button class="loan-type-btn" onclick="setLoanType(this,'education')">🎓 Education</button>
+        <button class="loan-type-btn" onclick="setLoanType(this,'business')">💼 Business</button>
+      </div>
+
+      <div class="form-group">
+        <label>Loan Amount</label>
+        <div class="input-wrap"><span>₹</span><input type="number" id="loanAmt" value="3500000" oninput="syncRange('loanAmt','rLoan');calc()"></div>
+        <div class="range-wrap">
+          <input type="range" id="rLoan" min="100000" max="20000000" step="50000" value="3500000" oninput="syncInput('rLoan','loanAmt');calc()">
+          <div class="range-labels"><span>₹1L</span><span>₹2Cr</span></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Interest Rate (% per annum)</label>
+        <div class="input-wrap pct"><span>%</span><input type="number" id="loanRate" value="8.5" step="0.1" oninput="syncRange('loanRate','rRate');calc()"></div>
+        <div class="range-wrap">
+          <input type="range" id="rRate" min="1" max="30" step="0.1" value="8.5" oninput="syncInput('rRate','loanRate');calc()">
+          <div class="range-labels"><span>1%</span><span>30%</span></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Loan Tenure (Years)</label>
+        <div class="input-wrap pct"><span style="left:14px;right:auto">Yrs</span><input type="number" id="loanTenure" value="20" style="padding-left:3.5rem" oninput="syncRange('loanTenure','rTenure');calc()"></div>
+        <div class="range-wrap">
+          <input type="range" id="rTenure" min="1" max="30" step="1" value="20" oninput="syncInput('rTenure','loanTenure');calc()">
+          <div class="range-labels"><span>1 yr</span><span>30 yrs</span></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Processing Fee (%)</label>
+        <div class="input-wrap pct"><span>%</span><input type="number" id="procFee" value="0.5" step="0.1" oninput="calc()"></div>
+      </div>
+
+      <button class="btn-gold" style="width:100%;padding:1rem;font-size:1rem" onclick="calc()">Calculate EMI</button>
+    </div>
+
+    <div class="results-panel">
+      <h2>Your EMI Breakdown</h2>
+      <p class="sub">Based on reducing balance method</p>
+
+      <div class="emi-big">
+        <div class="label">Monthly EMI</div>
+        <div class="amount" id="emiResult">₹30,441</div>
+        <div class="period" id="emiPeriod">for 240 months</div>
+      </div>
+
+      <div class="results-grid">
+        <div class="result-item">
+          <div class="r-label">Principal Amount</div>
+          <div class="r-value" id="rPrincipal">₹35,00,000</div>
+        </div>
+        <div class="result-item">
+          <div class="r-label">Total Interest</div>
+          <div class="r-value red" id="rInterest">₹38,05,840</div>
+        </div>
+        <div class="result-item">
+          <div class="r-label">Total Payment</div>
+          <div class="r-value" id="rTotal">₹73,05,840</div>
+        </div>
+        <div class="result-item">
+          <div class="r-label">Processing Fee</div>
+          <div class="r-value" id="rFee">₹17,500</div>
+        </div>
+      </div>
+
+      <div class="pie-wrap">
+        <canvas id="pieChart" width="120" height="120"></canvas>
+        <div class="pie-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#c9a84c"></div><span style="color:rgba(255,255,255,0.8)">Principal: <span id="lPrincipal">47.9%</span></span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#e74c3c"></div><span style="color:rgba(255,255,255,0.8)">Interest: <span id="lInterest">52.1%</span></span></div>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto; max-height:260px; overflow-y:auto">
+        <table class="amort-table" id="amortTable">
+          <thead>
+            <tr>
+              <th>Month</th><th>EMI</th><th>Principal</th><th>Interest</th><th>Balance</th>
+            </tr>
+          </thead>
+          <tbody id="amortBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PASSBOOK -->
+<div id="passbook" class="content">
+  <div class="passbook-header">
+    <div class="acc-info">
+      <h2>Savings Account</h2>
+      <p>Account No: XXXX XXXX 4521 &nbsp;|&nbsp; IFSC: NEXB0001234 &nbsp;|&nbsp; <span class="badge active">Active</span></p>
+    </div>
+    <div class="balance-chip">
+      <div class="bl">Available Balance</div>
+      <div class="bv">₹4,27,350.80</div>
+    </div>
+  </div>
+
+  <div class="filter-row">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Search transactions..." oninput="filterTxns(this.value)">
+    </div>
+    <select onchange="filterTxns()">
+      <option>All Types</option>
+      <option>Credit Only</option>
+      <option>Debit Only</option>
+    </select>
+    <select>
+      <option>Last 30 days</option>
+      <option>Last 90 days</option>
+      <option>This Year</option>
+      <option>Custom Range</option>
+    </select>
+    <button class="btn-gold" onclick="showToast('Statement downloaded as PDF!')">⬇ Download Statement</button>
+  </div>
+
+  <div class="transactions">
+    <div class="txn-header">
+      <div>Date</div>
+      <div>Description</div>
+      <div>Type</div>
+      <div style="text-align:right">Amount</div>
+    </div>
+    <div id="txnList"></div>
+  </div>
+</div>
+
+<!-- CHANGE ADDRESS -->
+<div id="address" class="content">
+  <div class="address-wrap">
+    <h1 class="section-title">Change Registered Address</h1>
+    <p class="section-sub">Update your address for account communication and correspondence</p>
+
+    <div class="notice">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <p>Address change request will be processed within 3–5 working days. You will receive an OTP confirmation on your registered mobile number. Physical verification may be required for loans above ₹50 lakhs.</p>
+    </div>
+
+    <div class="form-card">
+      <h3>📍 Current Address (On Record)</h3>
+      <div class="form-row col-2">
+        <div class="field"><label>Flat / House No.</label><input type="text" value="A-204" disabled style="opacity:0.6"></div>
+        <div class="field"><label>Building / Society</label><input type="text" value="Greenwood Apartments" disabled style="opacity:0.6"></div>
+      </div>
+      <div class="form-row col-3">
+        <div class="field"><label>City</label><input type="text" value="Mumbai" disabled style="opacity:0.6"></div>
+        <div class="field"><label>State</label><input type="text" value="Maharashtra" disabled style="opacity:0.6"></div>
+        <div class="field"><label>PIN Code</label><input type="text" value="400 001" disabled style="opacity:0.6"></div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h3>✏️ New Address</h3>
+      <div class="form-row col-2">
+        <div class="field required"><label>Flat / House No.</label><input type="text" placeholder="e.g. B-302"></div>
+        <div class="field required"><label>Building / Society</label><input type="text" placeholder="e.g. Sunrise Heights"></div>
+      </div>
+      <div class="field" style="margin-bottom:1.2rem">
+        <label>Street / Locality</label>
+        <textarea placeholder="Enter street address, landmark..."></textarea>
+      </div>
+      <div class="form-row col-3">
+        <div class="field required"><label>City</label><input type="text" placeholder="City"></div>
+        <div class="field required"><label>State</label>
+          <select>
+            <option>Select State</option>
+            <option>Maharashtra</option><option>Delhi</option><option>Karnataka</option>
+            <option>Tamil Nadu</option><option>Gujarat</option><option>Rajasthan</option>
+            <option>Uttar Pradesh</option><option>West Bengal</option>
+          </select>
+        </div>
+        <div class="field required"><label>PIN Code</label><input type="text" placeholder="6-digit PIN" maxlength="6"></div>
+      </div>
+      <div class="form-row col-2">
+        <div class="field"><label>Country</label><input type="text" value="India"></div>
+        <div class="field required"><label>Address Type</label>
+          <select><option>Permanent</option><option>Correspondence</option><option>Both</option></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h3>📎 Supporting Documents</h3>
+      <p style="color:var(--muted);font-size:0.85rem;margin-bottom:1.2rem">Upload any ONE valid address proof (Aadhaar, Voter ID, Utility Bill, Passport)</p>
+      <div class="doc-upload" onclick="showToast('File upload clicked — connect to backend!')">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <p><strong>Click to upload</strong> or drag & drop<br>Accepted: PDF, JPG, PNG (max 5MB)</p>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h3>🔐 OTP Verification</h3>
+      <div class="form-row col-2">
+        <div class="field"><label>Registered Mobile</label><input type="text" value="+91 98765-XXXXX" disabled style="opacity:0.6"></div>
+        <div class="field"><label>Enter OTP</label>
+          <div style="display:flex;gap:0.5rem">
+            <input type="text" placeholder="6-digit OTP" maxlength="6" style="flex:1">
+            <button class="btn-gold" style="white-space:nowrap" onclick="showToast('OTP sent to your mobile!')">Send OTP</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn-cancel">Cancel</button>
+      <button class="btn-submit" onclick="showToast('✅ Address change request submitted successfully!')">Submit Request</button>
+    </div>
+  </div>
+</div>
+
+<!-- BANK LINKS -->
+<div id="links" class="content">
+  <h1 class="section-title">Linked Bank Accounts</h1>
+  <p class="section-sub">Connect and manage external bank accounts for seamless transfers</p>
+
+  <div class="grid-2">
+    <div class="card" style="border-left:4px solid var(--gold)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <h3 style="margin-bottom:4px">NexBank Savings</h3>
+          <p style="font-size:0.8rem;color:var(--muted)">A/C: XXXX 4521 &nbsp; IFSC: NEXB0001234</p>
+        </div>
+        <span class="badge active">Primary</span>
+      </div>
+      <p style="margin-top:1rem;font-size:0.87rem">Balance: <strong>₹4,27,350.80</strong></p>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <h3 style="margin-bottom:4px">HDFC Savings</h3>
+          <p style="font-size:0.8rem;color:var(--muted)">A/C: XXXX 8830 &nbsp; IFSC: HDFC0001023</p>
+        </div>
+        <span class="badge active">Linked</span>
+      </div>
+      <p style="margin-top:1rem;font-size:0.87rem">Last synced: 2 hours ago &nbsp; <a class="card-link" style="display:inline">Unlink</a></p>
+    </div>
+  </div>
+
+  <div class="form-card" style="max-width:600px">
+    <h3>➕ Link New Bank Account</h3>
+    <div class="form-row col-2">
+      <div class="field required"><label>Bank Name</label>
+        <select>
+          <option>Select Bank</option>
+          <option>SBI</option><option>HDFC Bank</option><option>ICICI Bank</option>
+          <option>Axis Bank</option><option>Kotak Mahindra</option><option>PNB</option>
+          <option>BOI</option><option>Canara Bank</option><option>Yes Bank</option>
+        </select>
+      </div>
+      <div class="field required"><label>Account Type</label>
+        <select><option>Savings</option><option>Current</option><option>Salary</option></select>
+      </div>
+    </div>
+    <div class="form-row col-2">
+      <div class="field required"><label>Account Number</label><input type="text" placeholder="Enter account number"></div>
+      <div class="field required"><label>Confirm Account Number</label><input type="text" placeholder="Re-enter account number"></div>
+    </div>
+    <div class="form-row col-2">
+      <div class="field required"><label>IFSC Code</label><input type="text" placeholder="e.g. SBIN0001234" maxlength="11" style="text-transform:uppercase"></div>
+      <div class="field required"><label>Account Holder Name</label><input type="text" placeholder="As per bank records"></div>
+    </div>
+
+    <div class="notice" style="margin-top:1rem">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <p>A penny drop (₹1) verification will be done to validate the account. This amount will be credited back within 24 hours.</p>
+    </div>
+
+    <div class="form-actions" style="border:none;padding-top:0">
+      <button class="btn-submit" onclick="showToast('🔗 Bank account linking initiated! Check SMS for OTP.')">Link Account</button>
+    </div>
+  </div>
+
+  <div class="form-card" style="max-width:600px;margin-top:1.5rem">
+    <h3>⚙️ UPI & NEFT Settings</h3>
+    <div class="form-row col-2">
+      <div class="field"><label>UPI ID</label><input type="text" value="rahul.mehta@nexbank" readonly style="opacity:0.7"></div>
+      <div class="field"><label>Daily Transfer Limit</label>
+        <select>
+          <option>₹1,00,000</option><option>₹2,00,000</option><option>₹5,00,000</option><option>₹10,00,000</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-actions" style="border:none;padding-top:0">
+      <button class="btn-submit" onclick="showToast('✅ Settings updated successfully!')">Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// TAB NAVIGATION
+function showTab(id, btn) {
+  document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// TOAST
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3000);
+}
+
+// RANGE SYNC
+function syncRange(inputId, rangeId) {
+  document.getElementById(rangeId).value = document.getElementById(inputId).value;
+}
+function syncInput(rangeId, inputId) {
+  document.getElementById(inputId).value = document.getElementById(rangeId).value;
+}
+
+// LOAN TYPE PRESETS
+const loanPresets = {
+  home:{amt:3500000,rate:8.5,tenure:20},
+  car:{amt:700000,rate:9.2,tenure:5},
+  personal:{amt:500000,rate:13.5,tenure:3},
+  education:{amt:1000000,rate:10.5,tenure:10},
+  business:{amt:2000000,rate:12,tenure:7}
+};
+function setLoanType(btn, type) {
+  document.querySelectorAll('.loan-type-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const p = loanPresets[type];
+  document.getElementById('loanAmt').value = p.amt;
+  document.getElementById('rLoan').value = p.amt;
+  document.getElementById('loanRate').value = p.rate;
+  document.getElementById('rRate').value = p.rate;
+  document.getElementById('loanTenure').value = p.tenure;
+  document.getElementById('rTenure').value = p.tenure;
+  calc();
+}
+
+// CALCULATOR
+function fmtINR(n) {
+  return '₹' + Math.round(n).toLocaleString('en-IN');
+}
+function calc() {
+  const P = parseFloat(document.getElementById('loanAmt').value) || 0;
+  const r = (parseFloat(document.getElementById('loanRate').value) || 0) / 12 / 100;
+  const n = (parseFloat(document.getElementById('loanTenure').value) || 1) * 12;
+  const feeRate = parseFloat(document.getElementById('procFee').value) || 0;
+  
+  let emi = r > 0 ? P * r * Math.pow(1+r,n) / (Math.pow(1+r,n)-1) : P/n;
+  const totalPay = emi * n;
+  const totalInt = totalPay - P;
+  const fee = P * feeRate / 100;
+  const pPct = (P/totalPay*100).toFixed(1);
+  const iPct = (totalInt/totalPay*100).toFixed(1);
+
+  document.getElementById('emiResult').textContent = fmtINR(emi);
+  document.getElementById('emiPeriod').textContent = `for ${n} months`;
+  document.getElementById('rPrincipal').textContent = fmtINR(P);
+  document.getElementById('rInterest').textContent = fmtINR(totalInt);
+  document.getElementById('rTotal').textContent = fmtINR(totalPay);
+  document.getElementById('rFee').textContent = fmtINR(fee);
+  document.getElementById('lPrincipal').textContent = pPct + '%';
+  document.getElementById('lInterest').textContent = iPct + '%';
+
+  drawPie(parseFloat(pPct), parseFloat(iPct));
+  buildAmort(P, r, n, emi);
+}
+
+function drawPie(p, i) {
+  const c = document.getElementById('pieChart');
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0,0,120,120);
+  const total = p+i, start = -Math.PI/2;
+  function arc(from, to, color) {
+    ctx.beginPath(); ctx.moveTo(60,60);
+    ctx.arc(60,60,54,from,to); ctx.closePath();
+    ctx.fillStyle=color; ctx.fill();
+  }
+  arc(start, start + 2*Math.PI*p/total, '#c9a84c');
+  arc(start + 2*Math.PI*p/total, start + 2*Math.PI, '#e74c3c');
+  ctx.beginPath(); ctx.arc(60,60,28,0,2*Math.PI);
+  ctx.fillStyle='#112240'; ctx.fill();
+}
+
+function buildAmort(P, r, n, emi) {
+  let bal = P, rows = '';
+  const show = Math.min(12, n);
+  for(let i=1; i<=show; i++) {
+    const interest = bal * r;
+    const principal = emi - interest;
+    bal -= principal;
+    rows += `<tr>
+      <td>${i}</td>
+      <td>${fmtINR(emi)}</td>
+      <td style="color:#2ecc71">${fmtINR(principal)}</td>
+      <td style="color:#ff8a7a">${fmtINR(interest)}</td>
+      <td>${fmtINR(Math.max(0,bal))}</td>
+    </tr>`;
+  }
+  if(n > 12) rows += `<tr><td colspan="5" class="show-more">Showing first 12 of ${n} months</td></tr>`;
+  document.getElementById('amortBody').innerHTML = rows;
+}
+
+// TRANSACTIONS
+const transactions = [
+  {date:'03 Mar 2026',desc:'NEFT from Infosys Ltd',sub:'Salary Credit',type:'credit',amt:85000},
+  {date:'02 Mar 2026',desc:'Home Loan EMI',sub:'Auto Debit - NexBank HL',type:'debit',amt:30441},
+  {date:'01 Mar 2026',desc:'Swiggy Food Order',sub:'UPI Payment',type:'debit',amt:485},
+  {date:'28 Feb 2026',desc:'Amazon Purchase',sub:'Net Banking',type:'debit',amt:2340},
+  {date:'27 Feb 2026',desc:'Interest Credit',sub:'Savings Account Interest',type:'credit',amt:1250},
+  {date:'25 Feb 2026',desc:'Electricity Bill - MSEB',sub:'Bill Payment',type:'debit',amt:1870},
+  {date:'22 Feb 2026',desc:'LIC Premium',sub:'Auto Debit',type:'debit',amt:8500},
+  {date:'20 Feb 2026',desc:'RTGS from Rahul Kumar',sub:'Personal Transfer',type:'credit',amt:25000},
+  {date:'18 Feb 2026',desc:'Car Loan EMI',sub:'Auto Debit - NexBank CL',type:'debit',amt:8750},
+  {date:'15 Feb 2026',desc:'Netflix Subscription',sub:'Recurring Payment',type:'debit',amt:649},
+  {date:'12 Feb 2026',desc:'Zepto - Groceries',sub:'UPI Payment',type:'debit',amt:1230},
+  {date:'10 Feb 2026',desc:'Freelance Project',sub:'IMPS from Client',type:'credit',amt:15000},
+];
+
+function renderTxns(list) {
+  document.getElementById('txnList').innerHTML = list.map(t => `
+    <div class="txn-row">
+      <div class="txn-date">${t.date}</div>
+      <div class="txn-desc">${t.desc}<small>${t.sub}</small></div>
+      <div><span class="txn-type ${t.type}">${t.type==='credit'?'↑ Credit':'↓ Debit'}</span></div>
+      <div class="txn-amount ${t.type}">${t.type==='debit'?'− ':''+'+ '}${fmtINR(t.amt)}</div>
+    </div>`).join('');
+}
+function filterTxns(q) {
+  const filtered = transactions.filter(t =>
+    !q || t.desc.toLowerCase().includes(q.toLowerCase()) || t.sub.toLowerCase().includes(q.toLowerCase())
+  );
+  renderTxns(filtered);
+}
+
+// INIT
+calc();
+renderTxns(transactions);
+</script>
+</body>
+</html>
